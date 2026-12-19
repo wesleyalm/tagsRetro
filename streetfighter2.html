@@ -245,6 +245,86 @@
   .nfc-touch #game .ejs_virtualGamepad_parent {bottom:max(26px,env(safe-area-inset-bottom,0px)) !important;}
 }
 
+    /* EmulatorJS uses clientWidth to translate touch coordinates. Resize the
+   D-pad container itself instead of visually scaling that coordinate system. */
+.nfc-touch #game :is(.ejs_virtualGamepad_left,.ejs_virtualGamepad_right):has(.ejs_dpad_main) {
+    scale:none;
+    width:calc(125px * var(--nfc-controls,1));
+    height:calc(125px * var(--nfc-controls,1));
+}
+.nfc-touch #game .ejs_dpad_horizontal {height:calc(36px * var(--nfc-controls,1));}
+.nfc-touch #game .ejs_dpad_vertical {width:calc(36px * var(--nfc-controls,1));}
+.nfc-touch #game :is(.ejs_virtualGamepad_left,.ejs_virtualGamepad_right):has(.ejs_dpad_main) :is(.b_l,.b_r) {
+    min-height:calc(44px * var(--nfc-controls,1))!important;
+    min-width:calc(50px * var(--nfc-controls,1))!important;
+    line-height:calc(44px * var(--nfc-controls,1))!important;
+    font-size:calc(17px * var(--nfc-controls,1))!important;
+}
+.nfc-touch #game .ejs_virtualGamepad_open {
+    box-sizing:border-box;
+    width:calc(48px * var(--nfc-ui,1));
+    height:calc(48px * var(--nfc-ui,1));
+    padding:calc(10px * var(--nfc-ui,1));
+    top:max(env(safe-area-inset-top,0px),calc(8px * var(--nfc-ui,1)));
+    right:max(env(safe-area-inset-right,0px),calc(8px * var(--nfc-ui,1)));
+    border-radius:10px;
+    background:rgba(0,0,0,.55);
+    opacity:.91!important;
+    touch-action:manipulation;
+}
+.nfc-touch #game .ejs_menu_bar {
+    box-sizing:border-box;
+    width:min(calc(100% - 20px),calc(460px * var(--nfc-ui,1)));
+    max-height:min(58%,calc(450px * var(--nfc-ui,1)));
+    padding:calc(8px * var(--nfc-ui,1));
+    bottom: max(env(safe-area-inset-bottom,0px),calc(7px * var(--nfc-ui,1)));
+    left:50%;
+    right:auto;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:start;
+    gap:3px;
+    transform:translate(-50%,0);
+    overflow-y:auto;
+    overflow-x:hidden;
+    overscroll-behavior:contain;
+    background:rgba(0,0,0,.93);
+    border-radius:12px;
+}
+.nfc-touch #game .ejs_menu_bar.ejs_menu_bar_hidden {transform:translate(-50%,110%);}
+.nfc-touch #game .ejs_menu_button {
+    box-sizing:border-box;
+    width:100%;
+    min-height:calc(47px * var(--nfc-ui,1));
+    height:auto;
+    display:flex;
+    align-items:center;
+    gap:calc(6px * var(--nfc-ui,1));
+    margin:0!important;
+    padding:calc(5px * var(--nfc-ui,1));
+    text-align:left;
+    touch-action:manipulation;
+}
+.nfc-touch #game .ejs_menu_button svg {
+    width:calc(21px * var(--nfc-ui,1));
+    height:calc(21px * var(--nfc-ui,1));
+    flex-shrink:0;
+}
+.nfc-touch #game .ejs_menu_button .ejs_menu_text {
+    transform:none!important;
+    position:static;
+    opacity:1;
+    color:#fff;
+    background:none;
+    padding:0;
+    margin:0;
+    font-size:calc(15px * var(--nfc-ui,1));
+    font-weight:500;
+    line-height:1.2;
+    white-space:normal;
+}
+.nfc-touch #game .ejs_menu_button .ejs_menu_text::before {display:none;}
+
     </style>
 </head>
 <body>
