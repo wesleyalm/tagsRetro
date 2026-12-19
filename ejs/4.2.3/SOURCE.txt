@@ -1,0 +1,5 @@
+EmulatorJS 4.2.3 web frontend, unmodified distribution files.
+GPL-3.0: see LICENSE. Copyright: EmulatorJS contributors.
+Complete corresponding source and release: https://github.com/EmulatorJS/EmulatorJS/tree/v4.2.3
+Official published distribution: https://cdn.emulatorjs.org/4.2.3/data/
+This directory does not redistribute emulator cores or game files.
