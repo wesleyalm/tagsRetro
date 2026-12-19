@@ -217,6 +217,34 @@
   .nfc-touch #tela-inicial .botao-jogar { margin-bottom:10px; }
 }
 
+
+#game .ejs_start_button { visibility:hidden !important; }
+.nfc-touch #game,
+.nfc-touch #tela-inicial {height:var(--nfc-visible-height,100dvh) !important;}
+.nfc-touch #tela-inicial .botao-encomenda {
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:calc(44px * var(--nfc-ui,1));
+  min-width:min(86%,calc(180px * var(--nfc-ui,1)));
+  font-size:calc(12px * var(--nfc-ui,1));
+  line-height:1.25;
+  touch-action:manipulation;
+}
+.nfc-touch #game .ejs_virtualGamepad_parent {
+  bottom:calc(clamp(46px,9dvh,82px)*var(--nfc-ui,1) + env(safe-area-inset-bottom,0px)) !important;
+}
+.nfc-touch #game .ejs_virtualGamepad_parent .b_speed_fast,
+.nfc-touch #game .ejs_virtualGamepad_parent .b_speed_slow {display:none!important;}
+.nfc-touch #game .ejs_virtualGamepad_parent :is(.b_l,.b_r) {
+  font-size:17px!important;min-width:50px;
+  min-height:44px!important;line-height:44px!important;
+}
+.nfc-touch #game .ejs_virtualGamepad_bottom :is(.b_start,.b_select) {
+  min-height:44px!important;line-height:44px!important;
+}
+@media (orientation:landscape) and (max-height:650px){
+  .nfc-touch #game .ejs_virtualGamepad_parent {bottom:max(26px,env(safe-area-inset-bottom,0px)) !important;}
+}
+
     </style>
 </head>
 <body>
@@ -266,6 +294,8 @@
     // Leave room for both control clusters on narrow portrait displays.
     const controlRoom = Math.max(1, (innerWidth - 30) / 275);
     root.style.setProperty('--nfc-ui', ratio.toFixed(3));
+    const h = window.visualViewport?.height || innerHeight;
+    root.style.setProperty('--nfc-visible-height', Math.floor(Math.min(innerHeight, h))+'px');
     root.style.setProperty('--nfc-controls', Math.min(controlRoom, ratio * (portrait ? 1.06 : 1)).toFixed(3));
   };
   resize();
@@ -274,33 +304,66 @@
 })();
 
         window.EJS_language = 'pt-BR';
-        let emuladorPronto = false;
-        let inicioPedido = false;
-        let esperaDoJogo;
+        let pediuInicio = false;
+        let coreIniciando = false;
+        let partidaAberta = false;
+        let prazoDeInicio;
         const statusJogo = document.getElementById('status-jogo');
         const botaoInicio = document.getElementById('iniciar');
-        const abrirEmulador = () => {
-            document.getElementById('tela-inicial').style.display = 'none';
-        };
+        const gameArea = document.getElementById('game');
+
+        function mostrarFalha() {
+            if (partidaAberta) return;
+            clearTimeout(prazoDeInicio);
+            botaoInicio.disabled = false;
+            botaoInicio.dataset.recarregar = 'sim';
+            botaoInicio.textContent = 'TENTAR DE NOVO';
+            statusJogo.textContent = 'O jogo não conseguiu abrir. Toque para tentar novamente.';
+        }
+
+        function iniciarCore() {
+            const interno = gameArea.querySelector('.ejs_start_button');
+            if (!pediuInicio || coreIniciando || !interno) return;
+            coreIniciando = true;
+            statusJogo.textContent = 'Iniciando o jogo...';
+            interno.click();
+        }
+
         function iniciarJogo() {
-            if (emuladorPronto) { abrirEmulador(); return; }
             if (botaoInicio.dataset.recarregar === 'sim') { location.reload(); return; }
-            inicioPedido = true;
+            if (pediuInicio) return;
+            pediuInicio = true;
             botaoInicio.disabled = true;
             statusJogo.textContent = 'Carregando o emulador...';
-            esperaDoJogo = setTimeout(() => {
-                botaoInicio.disabled = false;
-                botaoInicio.dataset.recarregar = 'sim';
-                botaoInicio.textContent = 'TENTAR DE NOVO';
-                statusJogo.textContent = 'O emulador demorou para responder. Tente novamente.';
-            }, 18000);
+            prazoDeInicio = setTimeout(mostrarFalha, 48000);
+            iniciarCore();
         }
+
         window.EJS_ready = () => {
-            emuladorPronto = true;
-            clearTimeout(esperaDoJogo);
-            if (inicioPedido) abrirEmulador();
+            window.EJS_emulator?.on?.('exit', mostrarFalha);
+            iniciarCore();
         };
+        window.EJS_onGameStart = (() => {
+            const anterior = window.EJS_onGameStart;
+            return function (...args) {
+                partidaAberta = true;
+                clearTimeout(prazoDeInicio);
+                document.getElementById('tela-inicial').style.display = 'none';
+                if (typeof anterior === 'function') anterior.apply(this, args);
+                const menu = window.EJS_emulator?.menu;
+                if (typeof menu?.close === 'function') menu.close();
+            };
+        })();
         window.EJS_startButtonName = 'INICIAR PARTIDA';
+        const monitorDoJogo = new MutationObserver(() => {
+            if (!coreIniciando || partidaAberta || botaoInicio.dataset.recarregar === 'sim') return;
+            const texto = gameArea.querySelector('.ejs_loading_text')?.textContent?.trim();
+            if (!texto) return;
+            if (/erro|falh|error|failed|não foi poss|incompatível/i.test(texto)) { mostrarFalha(); return; }
+            const percentual = texto.match(/\b(?:100|[0-9]{1,2})%/);
+            if (percentual) statusJogo.textContent = 'Carregando o jogo: ' + percentual[0];
+        });
+        monitorDoJogo.observe(gameArea, {childList:true, characterData:true, subtree:true});
 
         function abrirModal() {
             document.getElementById('modal-encomenda').style.display = 'flex';
@@ -339,7 +402,7 @@
         EJS_gameUrl = 'data:application/octet-stream;base64,' + romBase64;
     </script>
     <script src="mobile-controls.js"></script>
-    <script src="./ejs/4.2.3/data/loader.js"></script>
+    <script src="./ejs/4.2.3/data/loader.js" onerror="mostrarFalha()"></script>
 
 </body>
 </html>
