@@ -173,6 +173,181 @@
             box-shadow: 0px 0px 0px #fff;
             transform: translateY(3px);
         }
+        /* Mobile layout is derived from the device's actual touch capabilities. */
+.nfc-touch #tela-inicial {
+  box-sizing: border-box;
+  padding: max(12px, env(safe-area-inset-top)) max(12px, env(safe-area-inset-right)) max(12px, env(safe-area-inset-bottom)) max(12px, env(safe-area-inset-left));
+}
+.nfc-touch #tela-inicial .logo { width:min(38vmin,calc(140px * var(--nfc-ui, 1))); height:min(38vmin,calc(140px * var(--nfc-ui, 1))); }
+.nfc-touch #tela-inicial .texto-retro { font-size:calc(20px * var(--nfc-ui, 1)); margin-bottom:calc(18px * var(--nfc-ui, 1)); }
+.nfc-touch #tela-inicial .nome-jogo { font-size:calc(14px * var(--nfc-ui, 1)); margin-bottom:calc(20px * var(--nfc-ui, 1)); }
+.nfc-touch #tela-inicial .botao-jogar {
+  min-width:min(88%,calc(216px * var(--nfc-ui, 1)));
+  min-height:calc(66px * var(--nfc-ui, 1));
+  font-size:calc(19px * var(--nfc-ui, 1));
+  margin-bottom:calc(18px * var(--nfc-ui, 1));
+  touch-action:manipulation;
+}
+.nfc-touch #game .ejs_start_button {
+  box-sizing:border-box;
+  min-height:calc(60px * var(--nfc-ui, 1));
+  line-height:calc(60px * var(--nfc-ui, 1));
+  font-size:calc(17px * var(--nfc-ui, 1));
+  padding-inline:calc(20px * var(--nfc-ui, 1));
+  touch-action:manipulation;
+}
+.nfc-touch #game .ejs_virtualGamepad_left,
+.nfc-touch #game .ejs_virtualGamepad_right,
+.nfc-touch #game .ejs_virtualGamepad_bottom {
+  scale:var(--nfc-controls, 1);
+}
+.nfc-touch #game .ejs_virtualGamepad_left { transform-origin:left bottom; }
+.nfc-touch #game .ejs_virtualGamepad_right { transform-origin:right bottom; }
+.nfc-touch #game .ejs_virtualGamepad_bottom { transform-origin:center bottom; }
+.nfc-touch #game .ejs_virtualGamepad_top > :first-child {
+  scale:var(--nfc-controls, 1);transform-origin:left center;
+}
+.nfc-touch #game .ejs_virtualGamepad_top > :last-child {
+  scale:var(--nfc-controls, 1);transform-origin:right center;
+}
+@media (orientation:landscape) and (max-height:550px){
+  .nfc-touch #tela-inicial .logo { width:21vh; height:21vh; }
+  .nfc-touch #tela-inicial .texto-retro,
+  .nfc-touch #tela-inicial .nome-jogo,
+  .nfc-touch #tela-inicial .botao-jogar { margin-bottom:10px; }
+}
+
+
+
+.nfc-touch #game,
+.nfc-touch #tela-inicial {height:var(--nfc-visible-height,100dvh) !important;}
+.nfc-touch #tela-inicial .botao-encomenda {
+  display:inline-flex;align-items:center;justify-content:center;
+  min-height:calc(44px * var(--nfc-ui,1));
+  min-width:min(86%,calc(180px * var(--nfc-ui,1)));
+  font-size:calc(12px * var(--nfc-ui,1));
+  line-height:1.25;
+  touch-action:manipulation;
+}
+.nfc-touch #game .ejs_virtualGamepad_parent {
+  bottom:calc(clamp(46px,9dvh,82px)*var(--nfc-ui,1) + env(safe-area-inset-bottom,0px)) !important;
+}
+.nfc-touch #game .ejs_virtualGamepad_parent .b_speed_fast,
+.nfc-touch #game .ejs_virtualGamepad_parent .b_speed_slow {display:none!important;}
+.nfc-touch #game .ejs_virtualGamepad_parent :is(.b_l,.b_r) {
+  font-size:17px!important;min-width:50px;
+  min-height:44px!important;line-height:44px!important;
+}
+.nfc-touch #game .ejs_virtualGamepad_bottom :is(.b_start,.b_select) {
+  min-height:44px!important;line-height:44px!important;
+}
+@media (orientation:landscape) and (max-height:650px){
+  .nfc-touch #game .ejs_virtualGamepad_parent {bottom:max(26px,env(safe-area-inset-bottom,0px)) !important;}
+}
+
+    /* EmulatorJS uses clientWidth to translate touch coordinates. Resize the
+   D-pad container itself instead of visually scaling that coordinate system. */
+.nfc-touch #game :is(.ejs_virtualGamepad_left,.ejs_virtualGamepad_right):has(.ejs_dpad_main) {
+    scale:none;
+    width:calc(125px * var(--nfc-controls,1));
+    height:calc(125px * var(--nfc-controls,1));
+}
+.nfc-touch #game .ejs_dpad_horizontal {height:calc(36px * var(--nfc-controls,1));}
+.nfc-touch #game .ejs_dpad_vertical {width:calc(36px * var(--nfc-controls,1));}
+.nfc-touch #game :is(.ejs_virtualGamepad_left,.ejs_virtualGamepad_right):has(.ejs_dpad_main) :is(.b_l,.b_r) {
+    min-height:calc(44px * var(--nfc-controls,1))!important;
+    min-width:calc(50px * var(--nfc-controls,1))!important;
+    line-height:calc(44px * var(--nfc-controls,1))!important;
+    font-size:calc(17px * var(--nfc-controls,1))!important;
+}
+.nfc-touch #game .ejs_virtualGamepad_open {
+    box-sizing:border-box;
+    width:calc(48px * var(--nfc-ui,1));
+    height:calc(48px * var(--nfc-ui,1));
+    padding:calc(10px * var(--nfc-ui,1));
+    top:max(env(safe-area-inset-top,0px),calc(8px * var(--nfc-ui,1)));
+    right:max(env(safe-area-inset-right,0px),calc(8px * var(--nfc-ui,1)));
+    border-radius:10px;
+    background:rgba(0,0,0,.55);
+    opacity:.91!important;
+    touch-action:manipulation;
+}
+.nfc-touch #game .ejs_menu_bar {
+    box-sizing:border-box;
+    width:min(calc(100% - 20px),calc(460px * var(--nfc-ui,1)));
+    max-height:min(58%,calc(450px * var(--nfc-ui,1)));
+    padding:calc(8px * var(--nfc-ui,1));
+    bottom: max(env(safe-area-inset-bottom,0px),calc(7px * var(--nfc-ui,1)));
+    left:50%;
+    right:auto;
+    display:grid;
+    grid-template-columns:repeat(2,minmax(0,1fr));
+    align-items:start;
+    gap:3px;
+    transform:translate(-50%,0);
+    overflow-y:auto;
+    overflow-x:hidden;
+    overscroll-behavior:contain;
+    background:rgba(0,0,0,.93);
+    border-radius:12px;
+}
+.nfc-touch #game .ejs_menu_bar.ejs_menu_bar_hidden {transform:translate(-50%,110%);}
+.nfc-touch #game .ejs_menu_button {
+    box-sizing:border-box;
+    width:100%;
+    min-height:calc(47px * var(--nfc-ui,1));
+    height:auto;
+    display:flex;
+    align-items:center;
+    gap:calc(6px * var(--nfc-ui,1));
+    margin:0!important;
+    padding:calc(5px * var(--nfc-ui,1));
+    text-align:left;
+    touch-action:manipulation;
+}
+.nfc-touch #game .ejs_menu_button svg {
+    width:calc(21px * var(--nfc-ui,1));
+    height:calc(21px * var(--nfc-ui,1));
+    flex-shrink:0;
+}
+.nfc-touch #game .ejs_menu_button .ejs_menu_text {
+    transform:none!important;
+    position:static;
+    opacity:1;
+    color:#fff;
+    background:none;
+    padding:0;
+    margin:0;
+    font-size:calc(15px * var(--nfc-ui,1));
+    font-weight:500;
+    line-height:1.2;
+    white-space:normal;
+}
+.nfc-touch #game .ejs_menu_button .ejs_menu_text::before {display:none;}
+
+
+/* Independent shoulder row: untouched by D-pad and face-button transforms. */
+.nfc-touch #game .ejs_virtualGamepad_top.nfc-shoulder-row {
+    box-sizing:border-box;
+    display:flex;
+    justify-content:space-between;
+    pointer-events:none;
+    bottom:calc(50px + 139px * var(--nfc-controls,1));
+    padding-left:max(calc(8px * var(--nfc-ui,1)),env(safe-area-inset-left,0px));
+    padding-right:max(calc(8px * var(--nfc-ui,1)),env(safe-area-inset-right,0px));
+}
+.nfc-touch #game .ejs_virtualGamepad_top.nfc-shoulder-row > :is(.b_l,.b_r) {
+    position:static;
+    box-sizing:border-box;
+    scale:none;
+    pointer-events:auto;
+    min-width:calc(50px * var(--nfc-ui,1));
+    height:calc(44px * var(--nfc-ui,1))!important;
+    min-height:calc(44px * var(--nfc-ui,1))!important;
+    line-height:calc(42px * var(--nfc-ui,1))!important;
+    font-size:calc(17px * var(--nfc-ui,1))!important;
+}
+
     </style>
 </head>
 <body>
@@ -199,6 +374,38 @@
     <div id="game"></div>
 
     <script>
+(() => {
+  if (!(navigator.maxTouchPoints > 0 || matchMedia('(pointer: coarse)').matches)) return;
+  const root = document.documentElement;
+  root.classList.add('nfc-touch');
+  window.EJS_browserMode = 'mobile';
+  window.EJS_defaultOptions = {
+    ...window.EJS_defaultOptions,
+    'virtual-gamepad': 'enabled'
+  };
+  const previousGameStart = window.EJS_onGameStart;
+  window.EJS_onGameStart = function (...args) {
+    window.EJS_emulator?.toggleVirtualGamepad?.(true);
+    if (typeof previousGameStart === 'function') previousGameStart.apply(this, args);
+  };
+  const resize = () => {
+    const portrait = matchMedia('(orientation: portrait)').matches;
+    const physicalWidth = portrait ? Math.min(screen.width, screen.height) : Math.max(screen.width, screen.height);
+    const narrowDevice = Math.min(screen.width, screen.height) <= 650;
+    const ratio = narrowDevice && physicalWidth > 0 ? Math.min(3, Math.max(1, innerWidth / physicalWidth)) : 1;
+    // Leave room for both control clusters on narrow portrait displays.
+    const controlRoom = Math.max(1, (innerWidth - 30) / 275);
+    root.style.setProperty('--nfc-ui', ratio.toFixed(3));
+    const h = window.visualViewport?.height || innerHeight;
+    root.style.setProperty('--nfc-visible-height', Math.floor(Math.min(innerHeight, h))+'px');
+    root.style.setProperty('--nfc-controls', Math.min(controlRoom, ratio * (portrait ? 1.06 : 1)).toFixed(3));
+  };
+  resize();
+  addEventListener('resize', resize, {passive:true});
+  window.visualViewport?.addEventListener('resize', resize, {passive:true});
+})();
+</script>
+<script>
         function iniciarJogo() {
             document.getElementById('tela-inicial').style.display = 'none';
         }
@@ -236,6 +443,32 @@
         EJS_gameUrl = 'data:application/octet-stream;base64,' + romBase64;
     </script>
     <script src="mobile-controls.js"></script>
+    <script>
+(() => {
+    const previous = window.EJS_onGameStart;
+    window.EJS_onGameStart = function (...args) {
+        const result = previous?.apply(this, args);
+        if (!document.documentElement.classList.contains('nfc-touch')) return result;
+        const game = document.getElementById('game');
+        const align = () => {
+            const pad = game.querySelector('.ejs_virtualGamepad_parent');
+            const row = pad?.querySelector('.ejs_virtualGamepad_top');
+            const left = pad?.querySelector('.b_l');
+            const right = pad?.querySelector('.b_r');
+            if (!row || !left || !right) return false;
+            row.classList.add('nfc-shoulder-row');
+            row.append(left, right);
+            return true;
+        };
+        if (!align()) {
+            const observer = new MutationObserver(() => { if (align()) observer.disconnect(); });
+            observer.observe(game, {childList:true, subtree:true});
+            setTimeout(() => observer.disconnect(), 3000);
+        }
+        return result;
+    };
+})();
+    </script>
     <script src="https://cdn.emulatorjs.org/stable/data/loader.js"></script>
 
 </body>

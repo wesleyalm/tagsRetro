@@ -325,6 +325,29 @@
 }
 .nfc-touch #game .ejs_menu_button .ejs_menu_text::before {display:none;}
 
+    
+/* Independent shoulder row: untouched by D-pad and face-button transforms. */
+.nfc-touch #game .ejs_virtualGamepad_top.nfc-shoulder-row {
+    box-sizing:border-box;
+    display:flex;
+    justify-content:space-between;
+    pointer-events:none;
+    bottom:calc(50px + 139px * var(--nfc-controls,1));
+    padding-left:max(calc(8px * var(--nfc-ui,1)),env(safe-area-inset-left,0px));
+    padding-right:max(calc(8px * var(--nfc-ui,1)),env(safe-area-inset-right,0px));
+}
+.nfc-touch #game .ejs_virtualGamepad_top.nfc-shoulder-row > :is(.b_l,.b_r) {
+    position:static;
+    box-sizing:border-box;
+    scale:none;
+    pointer-events:auto;
+    min-width:calc(50px * var(--nfc-ui,1));
+    height:calc(44px * var(--nfc-ui,1))!important;
+    min-height:calc(44px * var(--nfc-ui,1))!important;
+    line-height:calc(42px * var(--nfc-ui,1))!important;
+    font-size:calc(17px * var(--nfc-ui,1))!important;
+}
+
     </style>
 </head>
 <body>
@@ -482,6 +505,32 @@
         EJS_gameUrl = 'data:application/octet-stream;base64,' + romBase64;
     </script>
     <script src="mobile-controls.js"></script>
+    <script>
+(() => {
+    const previous = window.EJS_onGameStart;
+    window.EJS_onGameStart = function (...args) {
+        const result = previous?.apply(this, args);
+        if (!document.documentElement.classList.contains('nfc-touch')) return result;
+        const game = document.getElementById('game');
+        const align = () => {
+            const pad = game.querySelector('.ejs_virtualGamepad_parent');
+            const row = pad?.querySelector('.ejs_virtualGamepad_top');
+            const left = pad?.querySelector('.b_l');
+            const right = pad?.querySelector('.b_r');
+            if (!row || !left || !right) return false;
+            row.classList.add('nfc-shoulder-row');
+            row.append(left, right);
+            return true;
+        };
+        if (!align()) {
+            const observer = new MutationObserver(() => { if (align()) observer.disconnect(); });
+            observer.observe(game, {childList:true, subtree:true});
+            setTimeout(() => observer.disconnect(), 3000);
+        }
+        return result;
+    };
+})();
+    </script>
     <script src="./ejs/4.2.3/data/loader.js" onerror="mostrarFalha()"></script>
 
 </body>
